@@ -330,7 +330,7 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
           <h4>동의를 거부할 권리 및 거부 시 불이익</h4>
           <p>본 동의는 거부하실 수 있습니다. 다만 동의하지 않으실 경우 인증을 신청하실 수 없으며, 네이버 카페<span id="consentCafe"></span> 회원 등급이 부여되지 않고, 카카오톡 공지방·소통방에서 추방될 수 있습니다.</p>
           <h4>정보주체의 권리</h4>
-          <p>본인의 개인정보에 대해 열람, 정정, 삭제를 요청하실 수 있습니다. 네이버 아이디와 카카오톡 닉네임은 [인증 결과 조회]에서 직접 고치실 수 있습니다.<br>문의: 문의용 카카오톡 오픈채팅 <a href="#" id="consentContact" rel="noopener">문의용 오픈채팅</a></p>
+          <p>본인의 개인정보에 대해 열람, 정정, 삭제를 요청하실 수 있습니다. 네이버 아이디와 카카오톡 닉네임은 [인증 결과 조회]에서 직접 고치실 수 있습니다.<br>문의: 문의 카카오톡 채널 <a href="#" id="consentContact" rel="noopener">문의 카카오톡 채널</a></p>
         </details>
         <label class="consent" style="margin-top:12px">
           <input type="checkbox" id="consent">
@@ -492,7 +492,7 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
         <h2>내 정보 수정</h2>
         <p class="lead">고치시면 바로 반영되고, 등록하신 이메일로 변경 알림을 보내 드립니다. 하루 5번까지 고치실 수 있습니다.</p>
         <dl class="kv" id="eFixed"></dl>
-        <p class="hint" id="eFixedHint">이름, 동, 호수, 이메일, 이체 확인증은 여기서 고칠 수 없습니다. 이메일을 바꾸시려면 문의용 오픈채팅으로 알려 주세요.</p>
+        <p class="hint" id="eFixedHint">이름, 동, 호수, 이메일, 이체 확인증은 여기서 고칠 수 없습니다. 이메일을 바꾸시려면 문의 카카오톡 채널으로 알려 주세요.</p>
         <hr class="sep">
         <div class="field" id="eTypeField">
           <div class="lab" id="eTypeLab">주택형(타입)</div>
@@ -566,7 +566,7 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
     </ul>
     <a class="contact" href="#" id="helpContact">
       <span class="ic">?</span>
-      <span><small>문의용 오픈채팅</small><b id="helpNick">문의용 오픈채팅</b></span>
+      <span><small>문의 카카오톡 채널</small><b id="helpNick">문의 카카오톡 채널</b></span>
     </a>
   </footer>
 </div>
@@ -604,7 +604,7 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
     ctrl: 'https://script.google.com/macros/s/AKfycby9vTNrinqu8z9Iuozw_029oIgZ3j2JnIjP5LWlznf6dtu3lPm9HS-KM_V_DdyvBJpU/exec',
     work: { '02': 'https://script.google.com/macros/s/AKfycbxt8uejzvFQ81KKa1Mr5ag64opn5c2ScwNkt9-ANXpqaYEFN0AbQXkPC3H46inWcGdZ/exec', '03': 'https://script.google.com/macros/s/AKfycbwYIQRXmveuFScsfqnycBUNfSHn_gY1dx4liLt1Sox2RvxMpyxsP-iCZDrkQyqVC0M1/exec', '04': 'https://script.google.com/macros/s/AKfycbwNT6LuzsbhXWWeZPhdp9Hj-YQORP0g0XoekAPQOxThWy72aL47Pi88A7rIPbPe-08_/exec' },
     cafe: '',
-    contact: { nick: '103동/55A/융융', link: 'https://open.kakao.com/o/s64OWFtf' }
+    contact: { nick: 'e편한세상 분당 퍼스트빌리지', link: 'https://pf.kakao.com/_KrSxmX/chat' }
   };
   // N2CONFIG-END
 
@@ -612,15 +612,15 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
   var $ = function (s) { return document.querySelector(s); };
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var KEY_PENDING = 'nak2_pending'; // 사진 대기 중인 신청(입력값과 사진 대기 토큰, plan 2-4 제출 1)
-  var RANGE_MSG = '동·호수를 다시 확인해 주세요. 맞게 넣었는데도 안 되면 문의 오픈채팅으로 알려 주세요.';
+  var RANGE_MSG = '동·호수를 다시 확인해 주세요. 맞게 넣었는데도 안 되면 문의 카카오톡 채널로 알려 주세요.';
   var DONGS = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 201, 202, 203];
   var TYPES = ['51A', '55A', '55B', '59A', '59T'];
   var MAX_BYTES = 5000000; // 작업 계정 장당 상한 기본값(worker N2W_CAP_DEFAULT.maxb)
   var BUSY_TRIES = 3, BUSY_WAIT = 5;
   var MSG = {
-    ALREADY: '이미 제출된 세대입니다. 본인이 제출하지 않았다면 오픈채팅으로 문의해 주세요.',
-    DAY_LIMIT: '오늘은 더 시도할 수 없습니다. 급하시면 오픈채팅으로 문의해 주세요.',
-    EDIT_LIMIT: '오늘은 더 고칠 수 없습니다. 오픈채팅으로 문의해 주세요.',
+    ALREADY: '이미 제출된 세대입니다. 본인이 제출하지 않았다면 카카오톡 채널로 문의해 주세요.',
+    DAY_LIMIT: '오늘은 더 시도할 수 없습니다. 급하시면 카카오톡 채널로 문의해 주세요.',
+    EDIT_LIMIT: '오늘은 더 고칠 수 없습니다. 카카오톡 채널로 문의해 주세요.',
     NOT_FOUND: '일치하는 제출이 없습니다.',
     PHOTO_WAIT: '사진 받기가 잠시 막혀 있습니다. 이 화면을 닫지 마시고 잠시 뒤 [사진 다시 올리기]를 눌러 주세요.',
     DONE: '접수되었습니다. 결과는 메일로 알려 드립니다.',
@@ -647,7 +647,7 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
   function setMsg(el, text, kind) { el.textContent = text || ''; el.className = 'msg ' + (kind || 'bad') + (text ? ' on' : ''); }
   // 서버가 준 문의 창구로 화면을 맞춘다(설정값이 정본, D43·D81)
   function takeContact(c) {
-    if (c && c.nick && safeUrl(c.link, 'https://open.kakao.com/')) contactNow = { nick: String(c.nick), link: String(c.link) };
+    if (c && c.nick && (safeUrl(c.link, 'https://open.kakao.com/') || safeUrl(c.link, 'https://pf.kakao.com/'))) contactNow = { nick: String(c.nick), link: String(c.link) };
     $('#helpContact').setAttribute('href', contactNow.link);
     $('#helpNick').textContent = contactNow.nick;
     $('#consentContact').setAttribute('href', contactNow.link);
@@ -655,7 +655,7 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
   }
   function contactHtml(c) {
     takeContact(c);
-    return '<a class="contact" href="' + esc(contactNow.link) + '" rel="noopener"><span class="ic">?</span><span><small>문의용 오픈채팅</small><b>' + esc(contactNow.nick) + '</b></span></a>';
+    return '<a class="contact" href="' + esc(contactNow.link) + '" rel="noopener"><span class="ic">?</span><span><small>문의 카카오톡 채널</small><b>' + esc(contactNow.nick) + '</b></span></a>';
   }
 
   // ---------- 서버 요청(text/plain POST, 응답 { ok, error }) ----------
@@ -1014,13 +1014,13 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
   function startFail(r) {
     store(KEY_PENDING, null);
     logErr('start', r);
-    if (r.error === 'ALREADY') return resultCard('bad', '!', '이미 제출된 세대입니다', '<p>' + esc(input2house(current.input)) + '에는 이미 신청이 있습니다.</p><p>본인이 제출하지 않았다면 아래 오픈채팅으로 문의해 주세요.</p>' + contactHtml(r.contact),
+    if (r.error === 'ALREADY') return resultCard('bad', '!', '이미 제출된 세대입니다', '<p>' + esc(input2house(current.input)) + '에는 이미 신청이 있습니다.</p><p>본인이 제출하지 않았다면 아래 카카오톡 채널로 문의해 주세요.</p>' + contactHtml(r.contact),
       '<button class="btn navy" type="button" data-go="lookupFill">인증 결과 조회</button><button class="btn ghost sm" type="button" data-go="form">입력 화면으로</button>');
-    if (r.error === 'DAY_LIMIT') return resultCard('warn', '!', '오늘은 더 시도할 수 없습니다', '<p>급하시면 아래 오픈채팅으로 문의해 주세요.</p>' + contactHtml(r.contact));
+    if (r.error === 'DAY_LIMIT') return resultCard('warn', '!', '오늘은 더 시도할 수 없습니다', '<p>급하시면 아래 카카오톡 채널로 문의해 주세요.</p>' + contactHtml(r.contact));
     if (r.error === 'OUT_OF_RANGE' || r.error === 'BAD_DONG' || r.error === 'BAD_HO') return resultCard('bad', '!', '없는 동·호수입니다', '<p>' + esc(input2house(current.input)) + '는 이 단지에 없는 호수로 확인됩니다.</p><p>' + esc(RANGE_MSG) + '</p>' + contactHtml(r.contact),
       '<button class="btn" type="button" data-go="form">동·호수 고치기</button>');
     // 접수 안 받는 세대(01 이 정함). 까닭을 드러내지 않고 일반 오류처럼 보인다
-    if (r.error === 'NOT_ACCEPTED') return resultCard('bad', '!', '신청하지 못했습니다', '<p>접수할 수 없습니다. 문의 오픈채팅으로 알려 주세요.</p>' + contactHtml(r.contact),
+    if (r.error === 'NOT_ACCEPTED') return resultCard('bad', '!', '신청하지 못했습니다', '<p>접수할 수 없습니다. 문의 카카오톡 채널로 알려 주세요.</p>' + contactHtml(r.contact),
       '<button class="btn ghost sm" type="button" data-go="form">입력 화면으로</button>');
     if (r.error === 'CLOSED') return resultCard('warn', '!', '지금은 신청을 받지 않습니다', '<p>' + esc(MSG.CLOSED) + ' 임원 공지를 기다려 주세요.</p>');
     if (r.error === 'BUSY') return resultCard('warn', '…', '신청하시는 분이 많습니다', '<p>세 번 다시 보냈지만 서버가 바쁩니다. 1~2분 뒤 다시 눌러 주세요. 입력하신 내용은 그대로 있습니다.</p>',
@@ -1217,7 +1217,7 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
     if (r.contact) takeContact(r.contact);
     if (!r.ok) {
       if (r.error === 'NOT_FOUND') { setMsg($('#lMsg'), MSG.NOT_FOUND + ' 이름, 동, 호수, 이메일 주소를 다시 확인해 주세요.'); show('#vLookup'); return; }
-      if (r.error === 'DAY_LIMIT') return lookupCard('warn', '!', '오늘은 더 시도할 수 없습니다', '<p>틀린 시도가 많아 오늘은 조회가 막혔습니다. 내일 다시 해 주세요. 급하시면 오픈채팅으로 문의해 주세요.</p>' + contactHtml(r.contact));
+      if (r.error === 'DAY_LIMIT') return lookupCard('warn', '!', '오늘은 더 시도할 수 없습니다', '<p>틀린 시도가 많아 오늘은 조회가 막혔습니다. 내일 다시 해 주세요. 급하시면 카카오톡 채널로 문의해 주세요.</p>' + contactHtml(r.contact));
       if (r.error === 'BUSY') { setMsg($('#lMsg'), '조회하시는 분이 많습니다. 잠시 뒤 다시 눌러 주세요.', 'warn'); show('#vLookup'); return; }
       logErr('lookup', r); setMsg($('#lMsg'), '조회하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); show('#vLookup'); return;
     }
@@ -1246,7 +1246,7 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
         '<p class="warnline">' + warn + '</p></div>';
     }
     if (notice) {
-      html += roomBox('notice', '공지방 입장', '입주예정자협의회 공지는 공지방에서 확인해 주세요. 소통방, 문의용 오픈채팅과는 다른 방입니다.',
+      html += roomBox('notice', '공지방 입장', '입주예정자협의회 공지는 공지방에서 확인해 주세요. 소통방, 문의 카카오톡 채널과는 다른 곳입니다.',
         '공지방 입장코드', it.noticeCode, 'noticeCodeRow', notice, '공지방 입장하기',
         '※ 공지방 입장 링크와 입장코드는 인증된 세대만을 위한 것이니 다른 분께 전달하지 말아 주세요.');
     }
@@ -1285,8 +1285,8 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
     C1: ['카페에서 안내드린 닉네임으로 가입한 회원을 찾지 못했습니다.',
       '카페에 아직 가입하지 않으셨으면 가입해 주세요. 가입하셨으면 카페 닉네임을 닉네임 양식의 \'{줄}\' 줄과 똑같이 바꿔 주세요. 카톡 닉네임을 잘못 적으셨으면 [내 정보 수정]에서 고쳐 주세요.'],
     C2: ['카페 닉네임의 띄어쓰기가 안내와 다릅니다.', '카페 닉네임을 닉네임 양식의 \'{줄}\' 줄처럼 한 칸씩 띄어 쓴 꼴로 바꿔 주세요.'],
-    C3: ['같은 닉네임을 쓰는 카페 회원이 여럿이라 누구인지 가리지 못했습니다.', '오픈채팅으로 문의해 주세요.'],
-    C4: ['한 카페 계정이 여러 세대 정보에 걸려 있어 자동으로 올리지 못했습니다.', '오픈채팅으로 문의해 주세요.']
+    C3: ['같은 닉네임을 쓰는 카페 회원이 여럿이라 누구인지 가리지 못했습니다.', '카카오톡 채널로 문의해 주세요.'],
+    C4: ['한 카페 계정이 여러 세대 정보에 걸려 있어 자동으로 올리지 못했습니다.', '카카오톡 채널로 문의해 주세요.']
   };
   var CAFE_HIDE_KEY = 'n2_cafe_hide';
   var cafePopped = {};
@@ -1379,10 +1379,10 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
   var RQ_ST = {
     '접수': '접수했습니다. 임원이 확인합니다.',
     '처리됨': '확인되어 반영했습니다. 등급은 다음 계산 때 바뀝니다.',
-    '해당 없음': '확인하지 못했습니다. 입금자명·입금일(또는 위임장 제출)을 다시 확인하신 뒤 다음 날 다시 요청하시거나 오픈채팅으로 문의해 주세요.',
+    '해당 없음': '확인하지 못했습니다. 입금자명·입금일(또는 위임장 제출)을 다시 확인하신 뒤 다음 날 다시 요청하시거나 카카오톡 채널로 문의해 주세요.',
     '다시 요청': '오늘 한 번 더 요청하실 수 있습니다.',
     '거둠': '요청을 거두었습니다.',
-    '기한 지남': '확인이 늦어지고 있습니다. 다시 요청하시거나 오픈채팅으로 문의해 주세요.'
+    '기한 지남': '확인이 늦어지고 있습니다. 다시 요청하시거나 카카오톡 채널로 문의해 주세요.'
   };
   var RQ_CODE = { name: '통장에 찍힌 보낸 분 이름 그대로 다시 적어 주세요.', date: '입금일을 다시 확인해 주세요.', deleg: '위임장을 아직 내지 않으셨으면 위임장을 먼저 제출해 주세요.' };
   var RQ_DAY_DONE = '오늘은 이미 요청하셨습니다. 내일 다시 하실 수 있습니다.';
@@ -1575,8 +1575,8 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
     editBase = { naver: it.naver || '', nick: it.nick || '', fnaver: it.fnaver || '', fnick: it.fnick || '', primary: it.primary || '계약자', type: it.type };
     $('#rephotoCard').style.display = waitState ? '' : 'none';
     $('#eFixedHint').textContent = waitState
-      ? '이름, 동, 호수, 이메일은 여기서 고칠 수 없습니다. 이체 확인증은 아래에서 다시 올리실 수 있습니다(검수 중일 때만). 이메일을 바꾸시려면 문의용 오픈채팅으로 알려 주세요.'
-      : '이름, 동, 호수, 이메일, 이체 확인증은 여기서 고칠 수 없습니다. 이메일을 바꾸시려면 문의용 오픈채팅으로 알려 주세요.';
+      ? '이름, 동, 호수, 이메일은 여기서 고칠 수 없습니다. 이체 확인증은 아래에서 다시 올리실 수 있습니다(검수 중일 때만). 이메일을 바꾸시려면 문의 카카오톡 채널으로 알려 주세요.'
+      : '이름, 동, 호수, 이메일, 이체 확인증은 여기서 고칠 수 없습니다. 이메일을 바꾸시려면 문의 카카오톡 채널으로 알려 주세요.';
     $('#rMemoCode').textContent = memoNum(it.dong, it.ho) + it.name;
     rClear(); setMsg($('#rMsg'), '');
     editPrefix();
@@ -1673,7 +1673,7 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
   });
   $('#rFileClear').addEventListener('click', rClear);
   var R_ERR = {
-    NOT_FOUND: '조회 정보가 맞지 않습니다. 처음부터 다시 조회해 주세요.', DAY_LIMIT: MSG.DAY_LIMIT, EDIT_LIMIT: '오늘은 사진을 더 바꿀 수 없습니다. 급하시면 오픈채팅으로 문의해 주세요.',
+    NOT_FOUND: '조회 정보가 맞지 않습니다. 처음부터 다시 조회해 주세요.', DAY_LIMIT: MSG.DAY_LIMIT, EDIT_LIMIT: '오늘은 사진을 더 바꿀 수 없습니다. 급하시면 카카오톡 채널로 문의해 주세요.',
     NOT_EDITABLE: '검수가 끝난 신청은 사진을 바꿀 수 없습니다.', PENDING: MSG.PENDING, BUSY: '올리시는 분이 많습니다. 잠시 뒤 다시 눌러 주세요.',
     BAD_FORMAT: '이미지 파일을 열 수 없습니다. 이체 확인증 캡처(JPEG·PNG·HEIC)를 다시 골라 주세요.', TOO_BIG: '파일이 5MB를 넘습니다.',
     BAD_TOKEN: '시간이 지났습니다. 다시 눌러 주세요.', EXPIRED: '시간이 지났습니다. 다시 눌러 주세요.', BAD_RECEIPT: '사진을 받지 못했습니다. 다시 눌러 주세요.'
