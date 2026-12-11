@@ -1349,7 +1349,9 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
     kbTicket = '';
     var inKakao = kbInKakao();
     $('#vLookupResult').innerHTML = '<div class="card status ok" id="kbDone"><div class="icon" aria-hidden="true">✓</div><h2>연결되었습니다</h2>' +
-      '<p>' + (inKakao ? '잠시 뒤 이 창이 닫힙니다. 카카오톡 채널 대화창에서 단추를 눌러 세대 정보를 보세요.' : '카카오톡으로 돌아가 채널 대화창에서 단추를 눌러 세대 정보를 보세요.') + '</p></div>';
+      '<p>' + (inKakao ? '잠시 뒤 이 창이 닫힙니다. 카카오톡 채널 대화창에서 단추를 눌러 세대 정보를 보세요.' : '카카오톡으로 돌아가 채널 대화창에서 단추를 눌러 세대 정보를 보세요.') + '</p>' +
+      '<button class="btn navy" type="button" id="kbCloseBtn" style="margin-top:16px">닫기</button></div>';
+    $('#kbCloseBtn').addEventListener('click', function () { if (inKakao) kbClose(); else { try { window.close(); } catch (e) {} } });
     show('#vLookupResult');
     if (inKakao) setTimeout(kbClose, 1500);
   }
