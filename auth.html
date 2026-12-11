@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<script>/* N2KB-EARLY */(function(){try{var h=String(location.hash||'');if(h.indexOf('#kb=')===0){window.__n2kb=h.slice(4);history.replaceState(null,'',location.pathname+location.search);}}catch(e){}})();</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XBMCQDJSZD"></script>
 <script>
@@ -219,6 +220,8 @@ details.full p { margin: 4px 0; }
 .grade { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .grade b { font-size: 26px; color: var(--navy-deep); letter-spacing: -.02em; }
 .grade .note { font-size: 14px; color: var(--warn); font-weight: 700; }
+/* 카톡 채널 연결(전용 링크, docs/plan_카톡채널봇.md 3단계) */
+.kbwarn { color: var(--bad); font-weight: 700; font-size: 15px; margin: 0 0 10px; }
 
 /* 진행 */
 .spin { width: 54px; height: 54px; border-radius: 50%; border: 5px solid var(--navy-soft); border-top-color: var(--navy); margin: 6px auto 14px; animation: sp 0.9s linear infinite; }
@@ -1195,7 +1198,8 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
     var k = { name: $('#lname').value.trim(), dong: $('#ldong').value, ho: normHo($('#lho').value), email: $('#lemail').value.trim() };
     if (!k.name || !k.dong || !k.ho || !k.email) { setMsg($('#lMsg'), '이름, 동, 호수, 이메일 주소를 모두 넣어 주세요.'); return; }
     setMsg($('#lMsg'), '');
-    lastKey = k; doLookup();
+    lastKey = k;
+    if (kbTicket) kbStart(); else doLookup();
   });
   function doLookup() {
     if (lookupRun) return Promise.resolve();
@@ -1275,6 +1279,79 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
     show('#vLookupResult');
     // 같은 화면에서 다시 그릴 때(수정 뒤 등)는 한 번 띄운 팝업을 또 띄우지 않음. 카페 안내 카드 안 글은 늘 보임
     if (ci && (ci.g === 'P' || ci.g === 'F') && !cafeHidden(ci.key) && !cafePopped[ci.key]) { cafePopped[ci.key] = 1; openCafePop(ci); }
+  }
+  // ---------- 카톡 채널 연결(docs/plan_카톡채널봇.md 3단계, 오너 최종 결정 26.12.10) ----------
+  // 카톡 채널 봇이 준 전용 링크(이 화면 주소#kb=표)로 열리면 '카톡 연결' 모드. 조회와 같은 열쇠로 인증하면 01 bind_start 가
+  // 열쇠를 보고 표를 Mac 에 넘겨 그 링크 주인 카톡을 세대에 묶는다. 화면은 01 만 부르고, 표는 읽자마자 주소창에서 지운다(저장 안 함).
+  // 성공하면 한 줄 보이고 잠시 뒤 카톡 안 브라우저 창을 닫는다(카톡 밖이면 '카카오톡으로 돌아가' 안내).
+  var KB_T_RE = /^[A-Za-z0-9_-]{8,200}\.[0-9a-f]{64}$/;
+  var KB_CLOSE = 'kakaotalk://inappbrowser/close';
+  var KB_WARN = '카톡 채널에서 본인이 직접 받은 링크가 아니면 인증하지 마세요. 이 링크로 인증한 세대가 링크를 받은 카톡에 연결됩니다.';
+  var KB_DOWN = '지금 연결할 수 없습니다. 잠시 뒤 다시 눌러 주세요.';
+  var KB_NOT_YET = '카톡 연결은 인증이 완료(승인)된 세대만 할 수 있습니다. 아래는 지금 인증 결과입니다. 승인된 뒤 카카오톡 채널에서 [카톡 연결하기]를 다시 눌러 주세요.';
+  var kbTicket = '', kbRun = false;
+  // 표는 <head> 맨 앞 짧은 스크립트(N2KB-EARLY)가 다른 어떤 스크립트(운영 판의 방문 통계 포함)보다 먼저 읽어 두고 주소에서 지운다(검증 중-2)
+  function kbTake() {
+    var raw = typeof window.__n2kb === 'string' ? window.__n2kb : '';
+    window.__n2kb = '';
+    if (KB_T_RE.test(raw)) kbTicket = raw;
+  }
+  function kbInKakao() { return /KAKAOTALK/i.test(navigator.userAgent || ''); }
+  function kbClose() { (typeof window.n2KbClose === 'function' ? window.n2KbClose : function (u) { window.location.assign(u); })(KB_CLOSE); }
+  function kbMode() {
+    var card = $('#lform .card');
+    if (!$('#kbWarn')) {
+      var w = document.createElement('p');
+      w.id = 'kbWarn'; w.className = 'kbwarn'; w.setAttribute('role', 'alert'); w.textContent = KB_WARN;
+      card.insertBefore(w, card.firstChild);
+    }
+    card.querySelector('h2').textContent = '카톡 채널 연결';
+    card.querySelector('.lead').textContent = '신청하실 때 적은 이름, 동, 호수, 이메일 주소로 인증하면 이 카톡이 세대에 연결됩니다. 인증이 완료된 세대만 연결할 수 있습니다.';
+    $('#lookupBtn').textContent = '인증하고 카톡 연결';
+    show('#vLookup');
+  }
+  function kbLeave(msg) {
+    kbTicket = '';
+    var w = $('#kbWarn'); if (w) w.parentNode.removeChild(w);
+    var card = $('#lform .card');
+    card.querySelector('h2').textContent = '인증 결과 조회';
+    card.querySelector('.lead').textContent = '신청하실 때 적은 이름, 동, 호수, 이메일 주소를 넣어 주세요.';
+    $('#lookupBtn').textContent = '인증 결과 조회';
+    if (msg) setMsg($('#lMsg'), msg, 'warn');
+  }
+  function kbStart() {
+    if (kbRun || !lastKey || !kbTicket) return;
+    kbRun = true; busyOn();
+    var rel = busyBtn($('#lookupBtn'), '연결하는 중…');
+    var end = function () { kbRun = false; busyOff(); rel(); };
+    api({ op: 'bind_start', t: kbTicket, name: lastKey.name, dong: lastKey.dong, ho: lastKey.ho, email: lastKey.email }).then(function (r) {
+      end();
+      if (r.contact) takeContact(r.contact);
+      if (r.ok && r.bound === true) return kbDone();
+      if (r.error === 'NOT_FOUND') return setMsg($('#lMsg'), MSG.NOT_FOUND + ' 이름, 동, 호수, 이메일 주소를 다시 확인해 주세요.');
+      if (r.error === 'DAY_LIMIT') return setMsg($('#lMsg'), MSG.DAY_LIMIT);
+      if (r.error === 'BIND_LINK') return kbLeave(r.msg); // 이 링크는 끝남. 일반 조회 화면으로
+      if (r.error === 'NOT_APPROVED') {
+        // 최종 검증 중-5: 승인 전(검수 중·반려) 세대는 연결 대신 같은 열쇠로 일반 조회 결과를 보이고 '승인된 뒤 다시 연결' 안내
+        kbLeave('');
+        return doLookup().then(function () {
+          var v = $('#vLookupResult');
+          if (!v || !v.classList.contains('on') || $('#kbNotYet')) return;
+          var n = document.createElement('div');
+          n.id = 'kbNotYet'; n.className = 'msg warn on'; n.setAttribute('role', 'status'); n.textContent = KB_NOT_YET;
+          v.insertBefore(n, v.firstChild);
+        });
+      }
+      setMsg($('#lMsg'), r.msg || KB_DOWN, r.error === 'BIND_DOWN' || r.error === 'BUSY' ? 'warn' : 'bad');
+    }, function () { end(); setMsg($('#lMsg'), KB_DOWN, 'warn'); });
+  }
+  function kbDone() {
+    kbTicket = '';
+    var inKakao = kbInKakao();
+    $('#vLookupResult').innerHTML = '<div class="card status ok" id="kbDone"><div class="icon" aria-hidden="true">✓</div><h2>연결되었습니다</h2>' +
+      '<p>' + (inKakao ? '잠시 뒤 이 창이 닫힙니다. 카카오톡 채널 대화창에서 단추를 눌러 세대 정보를 보세요.' : '카카오톡으로 돌아가 채널 대화창에서 단추를 눌러 세대 정보를 보세요.') + '</p></div>';
+    show('#vLookupResult');
+    if (inKakao) setTimeout(kbClose, 1500);
   }
   // 닉네임 두 줄(카톡·카페). 그 사람 닉네임이 비면 줄을 만들지 않는다(계약자·가족 중 한 분만 적어도 됨)
   // ---------- 카페 사유(계획 docs/plan_확인요청_신고처리.md 1절, 01 계약 staging/req2/계약.md) ----------
@@ -1737,6 +1814,9 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
   if (cafe0) $('#consentCafe').innerHTML = '(<a href="' + esc(cafe0) + '" rel="noopener">' + esc(cafe0.replace(/^https:\/\//, '')) + '</a>)';
   takeContact(null);
   refreshPrefix();
+  // 카톡 채널 전용 링크로 열렸으면 연결 모드(표를 읽고 주소창에서 지움)
+  kbTake();
+  if (kbTicket) kbMode();
   // 사진 대기 중이던 신청이 있으면 입력값을 되살리고 [사진 다시 올리기] 안내(사진 파일은 다시 골라야 함)
   (function resume() {
     var p = load(KEY_PENDING);
