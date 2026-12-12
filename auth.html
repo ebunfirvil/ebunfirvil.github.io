@@ -1296,7 +1296,9 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
     window.__n2kb = '';
     if (KB_T_RE.test(raw)) kbTicket = raw;
   }
-  function kbInKakao() { return /KAKAOTALK/i.test(navigator.userAgent || ''); }
+  // 아이패드 카톡 안 브라우저는 데스크톱 꼴(Macintosh) UA 라 KAKAOTALK 글자가 없다(26.12.12 오너 실측: 자동 닫힘·닫기 단추 무반응).
+  // 카톡 연결 링크는 늘 카톡에서 오므로 터치 맥 꼴(아이패드)도 카톡 안으로 본다. 사파리로 열렸어도 닫기 주소가 카톡 앱을 불러 돌아가게 됨
+  function kbInKakao() { var ua = navigator.userAgent || ''; return /KAKAOTALK/i.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1); }
   function kbClose() { (typeof window.n2KbClose === 'function' ? window.n2KbClose : function (u) { window.location.assign(u); })(KB_CLOSE); }
   function kbMode() {
     var card = $('#lform .card');
@@ -1351,7 +1353,8 @@ html.busy-lock, html.busy-lock body { overflow: hidden; }
     $('#vLookupResult').innerHTML = '<div class="card status ok" id="kbDone"><div class="icon" aria-hidden="true">✓</div><h2>연결되었습니다</h2>' +
       '<p>' + (inKakao ? '잠시 뒤 이 창이 닫힙니다. 카카오톡 채널 대화창에서 단추를 눌러 세대 정보를 보세요.' : '카카오톡으로 돌아가 채널 대화창에서 단추를 눌러 세대 정보를 보세요.') + '</p>' +
       '<button class="btn navy" type="button" id="kbCloseBtn" style="margin-top:16px">닫기</button></div>';
-    $('#kbCloseBtn').addEventListener('click', function () { if (inKakao) kbClose(); else { try { window.close(); } catch (e) {} } });
+    // 닫기 단추는 어느 기기든 카톡 닫기 주소를 먼저 부르고(카톡 안이면 창이 닫히고, 밖이면 카톡 앱으로 돌아감), 그다음 창 닫기를 시도한다
+    $('#kbCloseBtn').addEventListener('click', function () { try { kbClose(); } catch (e) {} setTimeout(function () { try { window.close(); } catch (e) {} }, 300); });
     show('#vLookupResult');
     if (inKakao) setTimeout(kbClose, 1500);
   }
